@@ -1,4 +1,4 @@
-// Lightbox: klik gambar [data-zoom] → pop-up yang membesar dari posisi gambar, bisa di-zoom & digeser.
+// Lightbox bersama untuk semua situs najib-id.my.id. Klik gambar [data-zoom] (gambar konten ditandai otomatis) → pop-up yang membesar dari posisi gambar, bisa di-zoom & digeser.
 // Zoom: pinch (HP), scroll / tombol +- (PC), ketuk/klik 2× di titik tertentu. Geser kiri/kanan = gambar lain
 // (satu grup: data-zoom="nama-grup"), geser ke bawah / Esc / tombol × = tutup. Tanpa library.
 (function () {
@@ -303,8 +303,20 @@
       open(e.target);
     }
   });
-  [].forEach.call(document.querySelectorAll('img[data-zoom]'), function (i) {
-    i.tabIndex = 0;
-    i.setAttribute('role', 'button');
-  });
+  // Tandai otomatis gambar konten (bukan ikon/logo/header/footer) supaya bisa diperbesar.
+  function autoTag() {
+    [].forEach.call(document.querySelectorAll('img:not([data-zoom]):not([data-nozoom])'), function (i) {
+      if (i.closest('header, nav, footer, .lb, [data-nozoom], [data-fancybox], [aria-hidden="true"]')) return;
+      var w = i.getBoundingClientRect().width || +i.getAttribute('width') || 0;
+      if (w < 150 || /\.svg(\?|$)/i.test(i.currentSrc || i.src)) return;
+      i.setAttribute('data-zoom', 'halaman');
+    });
+    [].forEach.call(document.querySelectorAll('img[data-zoom]'), function (i) {
+      if (i.tabIndex !== 0) i.tabIndex = 0;
+      i.setAttribute('role', 'button');
+      if (!i.getAttribute('aria-label') && i.alt) i.setAttribute('aria-label', 'Perbesar gambar: ' + i.alt);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoTag); else autoTag();
+  addEventListener('load', autoTag);
 })();
